@@ -4,18 +4,22 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.SelectOption;
+import data.SortingGames;
 import elements.ButtonElement;
 import elements.DropdownElement;
 import elements.LinkElement;
 import elements.InputFieldElement;
 import io.qameta.allure.Step;
+import utils.DataExtractor;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GamesPage {
     private final Page page;
@@ -40,7 +44,6 @@ public class GamesPage {
         this.listAllGamesTitle = page.getByText("Список всех созданных игр");
 
         /* Элементы названия игр */
-        // this.gameTitles = page.locator("//li[@role=\"link\"]").all();
         this.gameTitles = page.locator("//li[@role=\"link\"]");
 
         /* Элемент поле поиска */
@@ -178,8 +181,10 @@ public class GamesPage {
         assertAll("Проверка видимости элементов фильтрации",
                 () -> assertTrue(searchField.getNameTextLocator().isVisible(),
                         "Название поля ввода '" + searchField.getName() + "' не видно"),
-                () -> assertTrue(searchField.getFildLocator().isVisible(),
-                        "Поле ввода '" + searchField.getName() + "' не видно")
+                () -> assertTrue(difficultDropdown.getElementLocator().isVisible(),
+                        "Поле ввода '" + difficultDropdown.getName() + "' не видно"),
+                () -> assertTrue(sortingDropdown.getElementLocator().isVisible(),
+                        "Поле ввода '" + sortingDropdown.getName() + "' не видно")
         );
         return this;
     }
@@ -253,7 +258,65 @@ public class GamesPage {
 
     @Step("Проверить, что на странице с играми отображаются только игры, содержащие текст {expectedText}")
     public GamesPage assertOnlyGamesContainingText(String expectedText) {
+        assertThat(gameTitles.first()).isVisible();
         assertThat(gameTitles).containsText(expectedText);
         return this;
     }
+
+    @Step("Выбрать сложность из выпадающего списка")
+    public GamesPage selectDifficult(String selectedValue) {
+        difficultDropdown.getElementLocator().selectOption(new SelectOption().setValue(selectedValue));
+        return this;
+    }
+
+    @Step("Проверить, что на странице с играми отображаются только игры, имеющие сложность {expectedValue}")
+    public GamesPage assertOnlyGamesHasExpectedDifficult(String expectedValue) {
+        assertThat(gameTitles.first()).isVisible();
+        assertThat(gameTitles.locator("xpath=./div/span[2]/span[3]/span")).hasText(expectedValue);
+        return this;
+    }
+
+    @Step("Выбрать сортировку по {value}")
+    public GamesPage selectSorting(String value) {
+        sortingDropdown.getElementLocator().selectOption(new SelectOption().setValue(value));
+        return this;
+    }
+
+    @Step("Проверить сортировку списка игр по дате")
+    public void assertSortingGamesByDate() {
+        assertThat(gameTitles.first()).isVisible();
+
+        List<String> dateTexts = gameTitles.locator("xpath=./div/span[2]/span[1]").allInnerTexts();
+        List<LocalDate> dates = dateTexts.stream().map(DataExtractor::extractDate).toList();
+        List<LocalDate> sortedDesc = dates.stream()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+
+        assertEquals(sortedDesc, dates, "Игры должны быть отсортированы по дате (сначала новые)");
+    }
+
+    @Step("Проверить сортировку списка игр по названию")
+    public void assertSortingGamesByName() {
+        assertThat(gameTitles.first()).isVisible();
+
+        List<String> gamesName = gameTitles.locator("xpath=.//span[@class=\"assoc-game-title\"]").allInnerTexts();
+        List<String> sortedAsc = gamesName.stream()
+                .sorted(Comparator.naturalOrder())
+                .toList();
+
+        assertEquals(sortedAsc, gamesName, "Игры должны быть отсортированы по названию");
+    }
+
+    @Step("Проверить сортировку списка игр по названию")
+    public void assertSortingGamesByDifficult() {
+        assertThat(gameTitles.first()).isVisible();
+
+        List<String> gamesDifficult = gameTitles.locator("xpath=./div/span[2]/span[3]/span").allInnerTexts();
+        List<String> sortedAsc = gamesDifficult.stream()
+                .sorted(Comparator.naturalOrder())
+                .toList();
+
+        assertEquals(sortedAsc, gamesDifficult, "Игры должны быть отсортированы по названию");
+    }
+
 }
