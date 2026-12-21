@@ -2,16 +2,16 @@ package tests;
 
 import base.BaseTest;
 import config.TestConfig;
-import data.DifficultyGame;
-import data.SortingGames;
+import data.enums.DifficultyGame;
+import data.enums.SortingGames;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import pages.CreateNewGamePage;
 import pages.GamesPage;
 import pages.LoginPage;
 
@@ -107,5 +107,12 @@ public class GamesTest extends BaseTest {
                 gamesPage.assertSortingGamesByDifficult();
             }
         }
+    }
+
+    @Test
+    @DisplayName("Проверка перехода в раздел 'Создать игру'")
+    public void checkOpenCreateNewGame() {
+        CreateNewGamePage createNewGamePage = gamesPage.openCreateGamePage();
+        createNewGamePage.assertOpenedCreateGame();
     }
 }

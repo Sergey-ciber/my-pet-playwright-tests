@@ -5,7 +5,6 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
-import data.SortingGames;
 import elements.ButtonElement;
 import elements.DropdownElement;
 import elements.LinkElement;
@@ -318,5 +317,12 @@ public class GamesPage {
 
         assertEquals(sortedAsc, gamesDifficult, "Игры должны быть отсортированы по названию");
     }
+
+    @Step("Перейти в раздел 'Создать игру'")
+    public CreateNewGamePage openCreateGamePage() {
+        buttonList.get(1).getLocator().click();
+        return new CreateNewGamePage(page);
+    }
+
 
 }
