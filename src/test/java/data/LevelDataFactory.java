@@ -15,13 +15,13 @@ public final class LevelDataFactory {
         return create(l -> {});
     }
 
-    static int minutes = ThreadLocalRandom.current().nextInt(1, 61);
 
     /** Уровень с точечными переопределениями */
     public static LevelData create(Consumer<LevelData> customizer) {
         int n = SEQ.getAndIncrement();
+        int minutes = ThreadLocalRandom.current().nextInt(1, 61);
         LevelData level = new LevelData()
-                .setLevelName("Автоуровень " + n + " " + System.currentTimeMillis())
+                .setLevelName("Автоуровень №" + n + " с кодом " + System.currentTimeMillis())
                 .setLevelTime(String.valueOf(minutes))
                 .setLevelType(TypeLevel.NORMAL)
                 .setTakeTime(TakeTime.YES);

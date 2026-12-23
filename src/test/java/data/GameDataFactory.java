@@ -1,5 +1,7 @@
 package data;
 
+import data.enums.Visibility;
+
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -25,7 +27,7 @@ public final class GameDataFactory {
                 .setEventData("2026-01-01")
                 .setDifficulty(4)
                         .setTimeToComplete(String.valueOf(minutes))
-                .setVisibility("PUBLIC");
+                .setVisibility(Visibility.FOR_ALL);
         customizer.accept(game);
         return game;
     }

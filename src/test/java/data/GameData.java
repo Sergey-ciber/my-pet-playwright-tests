@@ -1,5 +1,7 @@
 package data;
 
+import data.enums.Visibility;
+
 import java.time.LocalDate;
 
 public class GameData {
@@ -14,7 +16,7 @@ public class GameData {
     private String timeToComplete;
 
     /* Видимость PUBLIC - для всех, TEAM - для моей команды */
-    private String visibility;
+    private Visibility visibility;
 
 
     public GameData() {
@@ -65,11 +67,11 @@ public class GameData {
         return this;
     }
 
-    public String getVisibility() {
+    public Visibility getVisibility() {
         return visibility;
     }
 
-    public GameData setVisibility(String visibility) {
+    public GameData setVisibility(Visibility visibility) {
         this.visibility = visibility;
         return this;
     }

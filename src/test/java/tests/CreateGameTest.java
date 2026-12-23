@@ -2,10 +2,7 @@ package tests;
 
 import base.BaseTest;
 import config.TestConfig;
-import data.GameData;
-import data.GameDataFactory;
-import data.LevelData;
-import data.LevelDataFactory;
+import data.*;
 import data.enums.TypeLevel;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -39,21 +36,70 @@ public class CreateGameTest extends BaseTest {
         LevelData levelData = LevelDataFactory.createLevelTypeNormal();
 
         /* Заполняем поля данными по игре  */
-        createNewGamePage.setGameName(game.getGameName());
-        createNewGamePage.setGameDescription(game.getGameDescription());
-        createNewGamePage.selectGameDate(game.getEventData());
-        createNewGamePage.setGameTime(game.getTimeToComplete());
-        createNewGamePage.selectDifficultyGame(game.getDifficulty());
-        createNewGamePage.selectVisibilityGame(game.getVisibility());
-        createNewGamePage.clickButonAddLevel();
+        createNewGamePage
+                .setGameName(game.getGameName())
+                .setGameDescription(game.getGameDescription())
+        .selectGameDate(game.getEventData())
+        .setGameTime(game.getTimeToComplete())
+        .selectDifficultyGame(game.getDifficulty())
+        .selectVisibilityGame(game.getVisibility())
+        .clickButonAddLevel();
 
         /* Заполняем поля данными по уровню  */
-        createNewGamePage.selectLevelType(1, levelData.getLevelType());
-        createNewGamePage.setLevelName(1, levelData.getLevelName());
-        createNewGamePage.setLevelTime(1, String.valueOf(levelData.getLevelTime()));
-        createNewGamePage.selectTakeLevelTime(1, levelData.isTakeTime());
+        createNewGamePage
+                .selectLevelType(1, levelData.getLevelType())
+        .setLevelName(1, levelData.getLevelName())
+        .setLevelTime(1, String.valueOf(levelData.getLevelTime()))
+        .selectTakeLevelTime(1, levelData.isTakeTime());
 
         int i = 5;
+    }
+
+    @Test
+    @DisplayName("Создание нескольких уровней")
+    public void createLevels() {
+        GameData game = GameDataFactory.createHard();
+        createNewGamePage
+                .setGameName(game.getGameName())
+                .setGameDescription(game.getGameDescription())
+                .selectGameDate(game.getEventData())
+                .setGameTime(game.getTimeToComplete())
+                .selectDifficultyGame(game.getDifficulty())
+                .selectVisibilityGame(game.getVisibility());
+
+        for(int i = 0; i < 5; i++) {
+            LevelData levelData = LevelDataFactory.createLevelTypeNormal();
+            createNewGamePage.createLevelAndFillAllFields(levelData);
+        }
+
+
+        int i = 5;
+    }
+
+    @Test
+    @DisplayName("Проверка создания данных для вопросов и ответов")
+    public void checkCreateQuestionsData() {
+
+
+        GameData game = GameDataFactory.createHard();
+        createNewGamePage
+                .setGameName(game.getGameName())
+                .setGameDescription(game.getGameDescription())
+                .selectGameDate(game.getEventData())
+                .setGameTime(game.getTimeToComplete())
+                .selectDifficultyGame(game.getDifficulty())
+                .selectVisibilityGame(game.getVisibility());
+
+        for(int i = 0; i < 1; i++) {
+            LevelData levelData = LevelDataFactory.createLevelTypeNormal();
+            QuestionData questionData = QuestionDataFactory.createDefault();
+            System.out.println(questionData.toString());
+            createNewGamePage.createLevelAndFillAllFields(levelData)
+                    .clickButtonAddQuestion(i + 1)
+                    .addQuestionAndFillAllFields(1, questionData);
+
+        }
+        int r = 6;
     }
 
 
