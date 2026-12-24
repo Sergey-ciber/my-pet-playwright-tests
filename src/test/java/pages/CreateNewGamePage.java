@@ -4,14 +4,19 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
+import data.GameData;
+import data.HintData;
 import data.LevelData;
 import data.QuestionData;
+import data.enums.HintType;
 import data.enums.TakeTime;
 import data.enums.TypeLevel;
 import data.enums.Visibility;
 import elements.ButtonElement;
 import elements.DropdownElement;
 import io.qameta.allure.Step;
+
+import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -109,6 +114,42 @@ public class CreateNewGamePage {
      */
     private final Locator countAnswerForPassingField;
 
+    /**
+     * Кнопка добавления подсказки
+     */
+    private final Locator addHintButton;
+
+    /**
+     * Блок с подсказкой>
+     */
+    private final Locator hintBlock;
+
+    /**
+     * Выпадающий список Тип подсказки в блоке 'Подсказки к вопросу'
+     */
+    private final DropdownElement hintTypeDropdown;
+
+    /**
+     * Поле ввода 'Время появления (мин. от начала уровня)' в блоке 'Подсказки к вопросу'
+     */
+    private final Locator hintTimeField;
+
+    /**
+     * Поле ввода 'Штрафное время' в блоке 'Подсказки к вопросу'
+     */
+    private final Locator penaltyTimeField;
+
+    /**
+     * Поле ввода 'Текст подсказки' в блоке 'Подсказки к вопросу'
+     */
+    private final Locator hintTextField;
+
+    /**
+     * Кнопка 'Сохранить игру'
+     */
+    private final Locator saveGameButton;
+
+
     public CreateNewGamePage(Page page) {
         this.page = page;
 
@@ -131,6 +172,14 @@ public class CreateNewGamePage {
         this.answerTextField = page.locator("//div[@class=\"answers-block\"]//input");
         this.addAnswerButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Добавить вариант ответа"));
         this.countAnswerForPassingField = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Порог прохождения *"));
+        this.addHintButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Добавить подсказку"));
+        this.hintBlock = page.locator("//div[@class=\"assoc-panel hint-block\"]");
+        this.hintTypeDropdown = new DropdownElement("Тип подсказки *", page.locator(".hint-block")
+                .locator("label:has(span:text-is('Тип подсказки *')) select"));
+        this.hintTimeField = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Время появления (мин. от начала уровня) *"));
+        this.penaltyTimeField = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Штрафное время (мин.)"));
+        this.hintTextField = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Текст подсказки"));
+        this.saveGameButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Сохранить игру"));
     }
 
 
@@ -181,6 +230,18 @@ public class CreateNewGamePage {
         assertThat(gameVisibility.getElementLocator().locator("option:checked")).hasText(visibility.getLabel());
         return this;
     }
+
+    @Step("Заполнить все поля в блоке создании новой игры")
+    public CreateNewGamePage fillAllFieldsCreatedGame(GameData gameData) {
+        setGameName(gameData.getGameName());
+        setGameDescription(gameData.getGameDescription());
+        selectGameDate(gameData.getEventData());
+        setGameTime(gameData.getTimeToComplete());
+        selectDifficultyGame(gameData.getDifficulty());
+        selectVisibilityGame(gameData.getVisibility());
+        return this;
+    }
+
 
     @Step("Нажать кнопку 'Добавить уровень'")
     public CreateNewGamePage clickButonAddLevel() {
@@ -272,7 +333,6 @@ public class CreateNewGamePage {
         return this;
     }
 
-
     @Step("Заполнить поле 'Вариант ответа'")
     public CreateNewGamePage fillAnswerText(int levelNumber, int answerNumber, String answerText) {
         levelBlock.nth(levelNumber + 1).locator(answerTextField.nth(answerNumber - 1)).fill(answerText);
@@ -284,6 +344,48 @@ public class CreateNewGamePage {
     public CreateNewGamePage fillCountAnswerForPassing(int levelNumber, String answerCount) {
         levelBlock.nth(levelNumber + 1).locator(countAnswerForPassingField).fill(answerCount);
         assertThat(levelBlock.nth(levelNumber + 1).locator(countAnswerForPassingField)).hasValue(answerCount);
+        return this;
+    }
+
+    @Step("Нажать кнопку добавить подсказку")
+    public CreateNewGamePage clickAddHintButton(int levelNumber) {
+        int countHintBlock = levelBlock.nth(levelNumber + 1).locator(hintBlock).count();
+        levelBlock.nth(levelNumber + 1).locator(addHintButton).click();
+        assertThat(levelBlock.nth(levelNumber + 1).locator(hintBlock)).hasCount(countHintBlock + 1);
+        return this;
+    }
+
+    @Step("Выбрать тип подсказки в блоке с подсказками")
+    public CreateNewGamePage selectHintType(int levelNumber, HintType hintType) {
+        levelBlock.nth(levelNumber + 1).locator(hintTypeDropdown.getElementLocator()).last().selectOption(new SelectOption().setValue(hintType.getValue()));
+        assertThat(levelBlock.nth(levelNumber + 1).locator(hintTypeDropdown.getElementLocator()).last().locator("option:checked")).hasText(hintType.getLabel());
+        return this;
+    }
+
+    @Step("Заполнить поле Время появления (мин. от начала уровня) в блоке с подсказками")
+    public CreateNewGamePage fillHintTimeField(int levelNumber, String hintTime) {
+        levelBlock.nth(levelNumber + 1).locator(hintTimeField).last().fill(hintTime);
+        assertThat(levelBlock.nth(levelNumber + 1).locator(hintTimeField).last()).hasValue(hintTime);
+        return this;
+    }
+
+    @Step("Заполнить поле Штрафное время (мин.) в блоке с подсказками")
+    public CreateNewGamePage fillHintPenaltyTimeField(int levelNumber, String penaltyTime) {
+        levelBlock.nth(levelNumber + 1).locator(penaltyTimeField).last().fill(penaltyTime);
+        assertThat(levelBlock.nth(levelNumber + 1).locator(penaltyTimeField).last()).hasValue(penaltyTime);
+        return this;
+    }
+
+    @Step("Заполнить поле Текст подсказки в блоке с подсказками")
+    public CreateNewGamePage fillHintTextField(int levelNumber, String hintText) {
+        levelBlock.nth(levelNumber + 1).locator(hintTextField).last().fill(hintText);
+        assertThat(levelBlock.nth(levelNumber + 1).locator(hintTextField).last()).hasValue(hintText);
+        return this;
+    }
+
+    @Step("Нажать кнопку 'Сохранить игру'")
+    public CreateNewGamePage saveGameButtonClick() {
+        saveGameButton.click();
         return this;
     }
 
@@ -300,8 +402,20 @@ public class CreateNewGamePage {
             }
         }
         fillCountAnswerForPassing(levelNumber, questionData.getCountAnswerForPassing());
-
         return this;
     }
+
+    @Step("Добавить все подсказки и заполнить у них все поля")
+    public CreateNewGamePage addAllHintAndFillAllFields(int levelNumber, List<HintData> hintDataList) {
+        for (HintData hintData : hintDataList) {
+            clickAddHintButton(levelNumber);
+            selectHintType(levelNumber, hintData.getHintType());
+            fillHintTimeField(levelNumber, hintData.getHintTime());
+            fillHintPenaltyTimeField(levelNumber, hintData.getPenaltyTime());
+            fillHintTextField(levelNumber, hintData.getHintText());
+        }
+        return this;
+    }
+
 
 }
