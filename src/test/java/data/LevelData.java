@@ -2,7 +2,8 @@ package data;
 
 import data.enums.TakeTime;
 import data.enums.TypeLevel;
-import elements.DropdownElement;
+
+import java.util.Objects;
 
 public class LevelData {
 
@@ -10,6 +11,7 @@ public class LevelData {
     private String levelTime;
     private TypeLevel levelType;
     private TakeTime takeTime;
+    private QuestionData questionData;
 
     public LevelData() {
     }
@@ -50,6 +52,19 @@ public class LevelData {
         return this;
     }
 
+    public TakeTime getTakeTime() {
+        return takeTime;
+    }
+
+    public QuestionData getQuestionData() {
+        return questionData;
+    }
+
+    public LevelData setQuestionData(QuestionData questionData) {
+        this.questionData = questionData;
+        return this;
+    }
+
     @Override
     public String toString() {
         return "LevelData{" +
@@ -57,6 +72,19 @@ public class LevelData {
                 ", levelTime='" + levelTime + '\'' +
                 ", levelType=" + levelType +
                 ", takeTime=" + takeTime +
+                ", questionData=" + questionData +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        LevelData levelData = (LevelData) o;
+        return Objects.equals(levelName, levelData.levelName) && Objects.equals(levelTime, levelData.levelTime) && levelType == levelData.levelType && takeTime == levelData.takeTime && Objects.equals(questionData, levelData.questionData);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(levelName, levelTime, levelType, takeTime, questionData);
     }
 }

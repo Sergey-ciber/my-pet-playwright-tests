@@ -1,0 +1,54 @@
+package auth;
+
+import base.PlaywrightManager;
+import com.microsoft.playwright.*;
+import config.TestConfig;
+import pages.LoginPage;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+public final class AuthManager {
+
+    public static final Path STORAGE_STATE = Path.of(TestConfig.getAuthorizationPath());
+
+    // static -> логин выполнится один раз на JVM (на весь запуск тестов),
+    // даже если классов с тестами много
+    private static boolean loggedIn = false;
+
+    private AuthManager() {}
+
+    public static synchronized void ensureLoggedIn() {
+        if (loggedIn && Files.exists(STORAGE_STATE)) {
+            return;
+        }
+        try {
+            Files.createDirectories(STORAGE_STATE.getParent());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+
+        BrowserContext context = PlaywrightManager.browser().newContext();
+        try {
+            Page page = context.newPage();
+            page.navigate(TestConfig.getBaseUrl());
+
+            LoginPage loginPage = new LoginPage(page);
+            loginPage.enterUsername(TestConfig.getStandardUser());
+            loginPage.enterUserPassword(TestConfig.getPassword());
+            loginPage.clickLogin();
+            //assertThat(page).hasURL("https://мойсбой.рф/games");
+
+            context.storageState(new BrowserContext.StorageStateOptions()
+                    .setPath(STORAGE_STATE));
+
+            loggedIn = true;
+        } finally {
+            context.close(); // важно: закрываем только контекст, браузер общий
+        }
+    }
+}

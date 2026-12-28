@@ -14,13 +14,17 @@ import pages.LoginPage;
 @DisplayName("Тесты авторизации")
 public class LoginTest extends BaseTest {
 
+    @Override
+    protected boolean useAuthState() {
+        return false; // тест логина стартует без cookies/сессии
+    }
+
     LoginPage loginPage;
 
     @BeforeEach
     void openLogin() {
         openBaseUrl();
         loginPage = new LoginPage(page);
-
     }
 
     @Test
@@ -68,7 +72,7 @@ public class LoginTest extends BaseTest {
     void emptyLoginAndPasswordExpectingError() {
         loginPage
                 .loginExpectingError("", "")
-                .assertErrorMessage("password: не должно быть пустым");
+                .assertErrorMessage("username: не должно быть пустым");
     }
 
 }

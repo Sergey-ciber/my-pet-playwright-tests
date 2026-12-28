@@ -8,14 +8,12 @@ import data.GameData;
 import data.HintData;
 import data.LevelData;
 import data.QuestionData;
-import data.enums.HintType;
-import data.enums.TakeTime;
-import data.enums.TypeLevel;
-import data.enums.Visibility;
+import data.enums.*;
 import elements.ButtonElement;
 import elements.DropdownElement;
 import io.qameta.allure.Step;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -47,7 +45,7 @@ public class CreateNewGamePage {
     /**
      * Поле ввода "Время на прохождение(мин)"
      */
-    private final Locator gameTime;
+    private final Locator gameTimeInputField;
 
     /**
      * Выбор сложности
@@ -149,6 +147,20 @@ public class CreateNewGamePage {
      */
     private final Locator saveGameButton;
 
+    /**
+     * Кнопка 'Сохранить игру'
+     */
+    private final Locator saveGameNotification;
+
+    /**
+     * Панель уровня в свернутом виде
+     */
+    private final Locator collapsedLevelPanel;
+
+    /**
+     * Кнопка для разворачивания свернутых уровней
+     */
+    private final Locator unwrapLevelBlockButton;
 
     public CreateNewGamePage(Page page) {
         this.page = page;
@@ -157,8 +169,8 @@ public class CreateNewGamePage {
         this.gameNameInputField = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Название игры *"));
         this.gameDescriptionInputField = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Описание игры"));
         this.gameEventDatePicker = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Дата проведения"));
-        this.gameTime = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Время на прохождение (мин.)"));
-        this.gameDifficulty = page.locator("form.assoc-form .assoc-stars button.assoc-star");
+        this.gameTimeInputField = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Время на прохождение (мин.)"));
+        this.gameDifficulty = page.locator("//div[@class=\"assoc-stars\"]");
         this.gameVisibility = new DropdownElement("Видимость", page.getByLabel("ВидимостьДля всехДля моей команды"));
         this.addLevelButton = new ButtonElement("Добавить уровень", page.getByLabel("Добавить уровень"), "Добавить уровень");
         this.levelBlock = page.locator("//div[@class='assoc-panel']");
@@ -180,6 +192,10 @@ public class CreateNewGamePage {
         this.penaltyTimeField = page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Штрафное время (мин.)"));
         this.hintTextField = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Текст подсказки"));
         this.saveGameButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Сохранить игру"));
+        this.saveGameNotification = page.getByText("Игра успешно сохранена");
+        this.unwrapLevelBlockButton = page.locator("//button[@class=\"assoc-level-toggle\"]");
+        this.collapsedLevelPanel = page.locator("div.assoc-panel:has(button.assoc-level-toggle)");
+
     }
 
 
@@ -211,16 +227,16 @@ public class CreateNewGamePage {
     }
 
     @Step("Установить время на прохождения игры")
-    public CreateNewGamePage setGameTime(String minutes) {
-        gameTime.fill(minutes);
-        assertThat(gameTime).hasValue(minutes);
+    public CreateNewGamePage setGameTimeInputField(String minutes) {
+        gameTimeInputField.fill(minutes);
+        assertThat(gameTimeInputField).hasValue(minutes);
         return this;
     }
 
     @Step("Выбрать сложность игры")
-    public CreateNewGamePage selectDifficultyGame(int difficulty) {
-        gameDifficulty.nth(difficulty - 1).click();
-        assertThat(gameDifficulty.nth(difficulty - 1)).hasClass("assoc-star active");
+    public CreateNewGamePage selectDifficultyGame(DifficultyGame difficulty) {
+        gameDifficulty.locator("button").nth(difficulty.getValue() - 1).click();
+        assertThat(gameDifficulty.locator("button").nth(difficulty.getValue() - 1)).hasClass("assoc-star active");
         return this;
     }
 
@@ -236,7 +252,7 @@ public class CreateNewGamePage {
         setGameName(gameData.getGameName());
         setGameDescription(gameData.getGameDescription());
         selectGameDate(gameData.getEventData());
-        setGameTime(gameData.getTimeToComplete());
+        setGameTimeInputField(gameData.getTimeToComplete());
         selectDifficultyGame(gameData.getDifficulty());
         selectVisibilityGame(gameData.getVisibility());
         return this;
@@ -386,13 +402,34 @@ public class CreateNewGamePage {
     @Step("Нажать кнопку 'Сохранить игру'")
     public CreateNewGamePage saveGameButtonClick() {
         saveGameButton.click();
+        assertThat(saveGameNotification).isVisible();
+        assertThat(unwrapLevelBlockButton.first()).isVisible();
+        return this;
+    }
+
+    @Step("Развернуть все свернутые блоки с уровнями")
+    public CreateNewGamePage unwrapLevelBlockButtonClick() {
+        int levelsCount = unwrapLevelBlockButton.count();
+        for (int i = 0; i < levelsCount; i++) {
+            unwrapLevelBlockButton.nth(i).click();
+            assertThat(levelBlock.nth(i + 2).locator("//div[@class=\"field-row\"]").first()).isVisible();
+        }
         return this;
     }
 
     @Step("Добавить вопрос и заполнить все поля в блоке 'Вопрос'")
     public CreateNewGamePage addQuestionAndFillAllFields(int levelNumber, QuestionData questionData) {
-        int countAnswer = questionData.getAnswers().size();
+
+        // Нажать кнопку Добавить вопрос
+        clickButtonAddQuestion(levelNumber);
+
+        // Заполнить поле Вопрос
         fillQuestionText(levelNumber, questionData.getQuestionText());
+
+        //Получить количество вариантов ответа
+        int countAnswer = questionData.getAnswers().size();
+
+        //Добавить варианты ответа
         for (int i = 0; i < countAnswer; i++) {
             if (i == 0) {
                 fillAnswerText(levelNumber, i + 1, questionData.getAnswers().get(i));
@@ -401,6 +438,7 @@ public class CreateNewGamePage {
                 fillAnswerText(levelNumber, i + 1, questionData.getAnswers().get(i));
             }
         }
+        // Заполнить поле Порог прохождения
         fillCountAnswerForPassing(levelNumber, questionData.getCountAnswerForPassing());
         return this;
     }
@@ -415,6 +453,84 @@ public class CreateNewGamePage {
             fillHintTextField(levelNumber, hintData.getHintText());
         }
         return this;
+    }
+
+    @Step("Извлеч данные из созданной игры")
+    public GameData extractDataFromGame() {
+        GameData gameData = new GameData();
+        int countStars = gameDifficulty.locator("//button[@class=\"assoc-star active\"]").count();
+        int levelCount = collapsedLevelPanel.count();
+        System.out.println("Количество уровней " + levelCount);
+        gameData
+                .setGameName(gameNameInputField.inputValue())
+                .setGameDescription(gameDescriptionInputField.inputValue())
+                .setEventData(gameEventDatePicker.inputValue())
+                .setTimeToComplete(gameTimeInputField.inputValue())
+                .setDifficulty(DifficultyGame.fromValue(countStars))
+                .setVisibility(Visibility.fromValue(gameVisibility.getElementLocator().inputValue()));
+
+        return gameData;
+    }
+
+    @Step("Извлеч данные из выбранного уровня")
+    public LevelData extractDataFromLevelByLevelNumber(int levelNumber) {
+
+        LevelData levelData = new LevelData();
+        levelData.setLevelName(levelBlock.nth(levelNumber + 1).locator(levelName).inputValue())
+                .setLevelTime(levelBlock.nth(levelNumber + 1).locator(levelTime).inputValue())
+                .setLevelType(TypeLevel.fromValue(levelBlock.nth(levelNumber + 1).locator(levelTypeDropdown.getElementLocator()
+                        .locator("option:checked")).inputValue()))
+                .setTakeTime(TakeTime.fromValue(levelBlock.nth(levelNumber + 1).locator(takeTimeDropdown.getElementLocator()
+                        .locator("option:checked")).inputValue()))
+                .setQuestionData(extractDataFromQuestionByLevelNumber(levelNumber));
+        // System.out.println("Отображаем levelData " + levelData);
+        return levelData;
+    }
+
+    @Step("Извлеч данные из блока Уровень по всем уровням")
+    public List<LevelData> extractDataFromAllLevel() {
+        int levelCount = collapsedLevelPanel.count();
+        List<LevelData> levelDataList = new ArrayList<>();
+
+        for (int i = 0; i < levelCount; i++) {
+            levelDataList.add(extractDataFromLevelByLevelNumber(i + 1));
+        }
+        // System.out.println("Отображаем levelDataList " + levelDataList);
+        return levelDataList;
+    }
+
+    @Step("Извлеч данные из блока Подсказки к вопросу по номеру уровня")
+    public List<HintData> extractDataFromHintByLevelNumber(int levelNumber) {
+        List<HintData> hintDataList = new ArrayList<>();
+        int hintCount = levelBlock.nth(levelNumber + 1).locator(hintBlock).count();
+        for (int i = 0; i < hintCount; i++) {
+            HintData hintData = new HintData();
+            hintData
+                    .setHintType(HintType.fromValue(levelBlock.nth(levelNumber + 1).locator(hintTypeDropdown.getElementLocator()).nth(i)
+                            .locator("option:checked").inputValue()))
+                    .setHintTime(levelBlock.nth(levelNumber + 1).locator(hintTimeField).nth(i).inputValue())
+                    .setPenaltyTime(levelBlock.nth(levelNumber + 1).locator(penaltyTimeField).nth(i).inputValue())
+                    .setHintText(levelBlock.nth(levelNumber + 1).locator(hintTextField).nth(i).inputValue());
+            hintDataList.add(hintData);
+        }
+        // System.out.println("Отображаем hintDataList " + hintDataList);
+        return hintDataList;
+    }
+
+
+    @Step("Извлеч данные из блока с вопросами")
+    public QuestionData extractDataFromQuestionByLevelNumber(int levelNumber) {
+        QuestionData questionData = new QuestionData();
+
+        questionData
+                .setQuestionText(levelBlock.nth(levelNumber + 1).locator(questionTextField).inputValue())
+                .setAnswers(levelBlock.nth(levelNumber + 1).locator(answerTextField).all().stream()
+                        .map(Locator::inputValue)
+                        .toList())
+                .setCountAnswerForPassing(levelBlock.nth(levelNumber + 1).locator(countAnswerForPassingField).inputValue())
+                .setHintList(extractDataFromHintByLevelNumber(levelNumber));
+        // System.out.println("Отображаем questionData " + questionData);
+        return questionData;
     }
 
 

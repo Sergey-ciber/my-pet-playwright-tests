@@ -4,7 +4,10 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import io.qameta.allure.Step;
 
+import java.util.regex.Pattern;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LoginPage {
 
@@ -21,7 +24,7 @@ public class LoginPage {
         page.locator("//*[@id=\"root\"]/div/div/form/label[1]/input").fill(username);
     }
 
-    @Step("Ввести пароль: {userPassword}")
+    @Step("Ввести пароль")
     public void enterUserPassword(String userPassword) {
         page.locator("//*[@id=\"root\"]/div/div/form/label[2]/input").fill(userPassword);
     }

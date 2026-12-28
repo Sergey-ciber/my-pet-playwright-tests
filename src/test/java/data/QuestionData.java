@@ -2,6 +2,7 @@ package data;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class QuestionData {
 
@@ -57,5 +58,17 @@ public class QuestionData {
                 ", countAnswerForPassing='" + countAnswerForPassing + '\'' +
                 ", hintList=" + hintList +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        QuestionData that = (QuestionData) o;
+        return Objects.equals(questionText, that.questionText) && Objects.equals(answers, that.answers) && Objects.equals(countAnswerForPassing, that.countAnswerForPassing) && Objects.equals(hintList, that.hintList);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(questionText, answers, countAnswerForPassing, hintList);
     }
 }

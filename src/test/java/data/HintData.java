@@ -2,6 +2,8 @@ package data;
 
 import data.enums.HintType;
 
+import java.util.Objects;
+
 public class HintData {
 
     private HintType hintType;
@@ -56,5 +58,17 @@ public class HintData {
                 ", penaltyTime='" + penaltyTime + '\'' +
                 ", hintText='" + hintText + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        HintData hintData = (HintData) o;
+        return hintType == hintData.hintType && Objects.equals(hintTime, hintData.hintTime) && Objects.equals(penaltyTime, hintData.penaltyTime) && Objects.equals(hintText, hintData.hintText);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(hintType, hintTime, penaltyTime, hintText);
     }
 }

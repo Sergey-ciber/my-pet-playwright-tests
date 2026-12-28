@@ -1,7 +1,6 @@
 package tests;
 
 import base.BaseTest;
-import config.TestConfig;
 import data.enums.DifficultyGame;
 import data.enums.SortingGames;
 import io.qameta.allure.Epic;
@@ -13,7 +12,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import pages.CreateNewGamePage;
 import pages.GamesPage;
-import pages.LoginPage;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Epic("Мой-сбой")
 @Feature("Страница с играми")
@@ -22,14 +22,14 @@ public class GamesTest extends BaseTest {
     GamesPage gamesPage;
 
     @BeforeEach
-    void openLogin() {
+    void openStartPage() {
         openBaseUrl();
-        gamesPage = new LoginPage(page).loginAs(TestConfig.getStandardUser(), TestConfig.getPassword());
-        gamesPage.assertUrl();
+        gamesPage = new GamesPage(page);
+        assertTrue(page.url().contains("/games"));
     }
 
     @Test
-    @DisplayName("Проверка видимости всех элементов на странице с играми")
+    @DisplayName("GP_01: Проверка видимости всех элементов на странице с играми")
     public void checkVisibilityElementsOnPage() {
         gamesPage
                 .assertVisibilityLinks()
@@ -40,7 +40,7 @@ public class GamesTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Проверка соответствия названия элементов")
+    @DisplayName("GP_02: Проверка соответствия названия элементов")
     public void checkComplianceElementsName() {
         gamesPage.assertComplianceTextLinkElements();
         gamesPage.assertComplianceTextButtonElements();
@@ -49,21 +49,21 @@ public class GamesTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Проверка элементов выпадающего списка 'Сложность'")
+    @DisplayName("GP_03: Проверка элементов выпадающего списка 'Сложность'")
     public void checkChildElementsDropdownDifficult() {
         String[] expected = {"Все", "★", "★★", "★★★", "★★★★", "★★★★★"};
         gamesPage.assertChildElementsDropdownDifficult(expected);
     }
 
     @Test
-    @DisplayName("Проверка элементов выпадающего списка 'Сложность'")
+    @DisplayName("GP_04: Проверка элементов выпадающего списка 'Сложность'")
     public void checkChildElementsDropdownSorting() {
         String[] expected = {"По дате", "По названию", "По сложности"};
         gamesPage.assertChildElementsDropdownSorting(expected);
     }
 
     @Test
-    @DisplayName("Проверка работы поиска игр")
+    @DisplayName("GP_05: Проверка работы поиска игр")
     public void checkSearchGames() {
         String expectedText = "Тест";
         gamesPage
@@ -72,28 +72,28 @@ public class GamesTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Проверка работы фильтрации по выбранной сложности")
+    @DisplayName("GP_06: Проверка работы фильтрации по выбранной сложности")
     public void checkFilterByDifficult() {
         DifficultyGame difficult = DifficultyGame.TWO_STARS;
         gamesPage
-                .selectDifficult(difficult.getValue())
+                .selectDifficult(String.valueOf(difficult.getValue()))
                 .assertOnlyGamesHasExpectedDifficult(difficult.getLabel());
     }
 
     @ParameterizedTest(name = "Сложность {0} -> {1}")
     @EnumSource(DifficultyGame.class)
-    @DisplayName("Проверка фильтрации по сложности")
+    @DisplayName("GP_07: Проверка фильтрации по сложности")
     public void checkFilterByAllDifficult(DifficultyGame difficulty) {
         gamesPage
-                .selectDifficult(difficulty.getValue())
+                .selectDifficult(String.valueOf(difficulty.getValue()))
                 .assertOnlyGamesHasExpectedDifficult(difficulty.getLabel());
     }
 
-    @ParameterizedTest(name = "Сложность {0} -> {1}")
+    @ParameterizedTest(name = "Сортировка {0} -> {1}")
     @EnumSource(SortingGames.class)
-    @DisplayName("Проверка сортировки")
+    @DisplayName("GP_08: Проверка сортировки")
     public void checkSorting(SortingGames sortingGames) {
-        switch (sortingGames){
+        switch (sortingGames) {
             case BY_DATE -> {
                 gamesPage.selectSorting(sortingGames.getValue());
                 gamesPage.assertSortingGamesByDate();
@@ -110,7 +110,7 @@ public class GamesTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Проверка перехода в раздел 'Создать игру'")
+    @DisplayName("GP_09: Проверка перехода в раздел 'Создать игру'")
     public void checkOpenCreateNewGame() {
         CreateNewGamePage createNewGamePage = gamesPage.openCreateGamePage();
         createNewGamePage.assertOpenedCreateGame();

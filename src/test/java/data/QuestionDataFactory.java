@@ -22,12 +22,13 @@ public final class QuestionDataFactory {
      */
     public static QuestionData create(Consumer<QuestionData> customizer) {
         int n = SEQ.getAndIncrement();
-        int answerCount = 5;
+        int answerCount = ThreadLocalRandom.current().nextInt(1, 6);
+        int hintCount = ThreadLocalRandom.current().nextInt(1, 6);
         QuestionData question = new QuestionData()
                 .setQuestionText("Сгененрированный текст вопроса №" + n + " с кодом " + System.currentTimeMillis())
                 .setAnswers(generatedAnswers(answerCount, n))
                 .setCountAnswerForPassing(generateCountAnswerForPassing(answerCount))
-                .setHintList(generatedHintDataList(4, n));
+                .setHintList(generatedHintDataList(hintCount, n));
         customizer.accept(question);
         return question;
     }
@@ -67,7 +68,11 @@ public final class QuestionDataFactory {
      * Генерируем число для порога прохождения. Число будет не больше, чем количество ответов
      */
     public static String generateCountAnswerForPassing(int answerCount) {
-        return String.valueOf(ThreadLocalRandom.current().nextInt(1, answerCount));
+        if (answerCount <= 1) {
+            return "1";
+        }
+        // +1, чтобы верхняя граница была включительной (1..answerCount)
+        return String.valueOf(ThreadLocalRandom.current().nextInt(1, answerCount + 1));
     }
 
 }

@@ -1,18 +1,19 @@
 package data;
 
+import data.enums.DifficultyGame;
 import data.enums.Visibility;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class GameData {
 
-    private LocalDate date;
     private String gameName;
     private String gameDescription;
     private String eventData;
 
     /* Сложность например 1 или 3 */
-    private int difficulty;
+    private DifficultyGame difficulty;
     private String timeToComplete;
 
     /* Видимость PUBLIC - для всех, TEAM - для моей команды */
@@ -49,11 +50,11 @@ public class GameData {
         return this;
     }
 
-    public int getDifficulty() {
+    public DifficultyGame getDifficulty() {
         return difficulty;
     }
 
-    public GameData setDifficulty(int difficulty) {
+    public GameData setDifficulty(DifficultyGame difficulty) {
         this.difficulty = difficulty;
         return this;
     }
@@ -79,12 +80,24 @@ public class GameData {
     @Override
     public String toString() {
         return "GameData{" +
-                "gameName='" + gameName + '\'' +
+                ", gameName='" + gameName + '\'' +
                 ", gameDescription='" + gameDescription + '\'' +
-                ", eventData=" + eventData +
-                ", difficulty='" + difficulty + '\'' +
+                ", eventData='" + eventData + '\'' +
+                ", difficulty=" + difficulty +
                 ", timeToComplete='" + timeToComplete + '\'' +
-                ", visibility='" + visibility + '\'' +
+                ", visibility=" + visibility +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        GameData gameData = (GameData) o;
+        return Objects.equals(gameName, gameData.gameName) && Objects.equals(gameDescription, gameData.gameDescription) && Objects.equals(eventData, gameData.eventData) && difficulty == gameData.difficulty && Objects.equals(timeToComplete, gameData.timeToComplete) && visibility == gameData.visibility;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(gameName, gameDescription, eventData, difficulty, timeToComplete, visibility);
     }
 }

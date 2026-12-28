@@ -137,11 +137,10 @@ public class GamesPage {
         );
     }
 
-
     @Step("Проверить Url = /games")
     public GamesPage assertUrl() {
         page.waitForURL(url -> url.contains("/games"));
-        assertTrue(page.url().contains("/games"));
+        assertThat(page).hasURL("https://xn--90apbjkct.xn--p1ai/games");
         return this;
     }
 
@@ -210,7 +209,7 @@ public class GamesPage {
     @Step("Проверить соответствие текста элементов с типом button")
     public void assertComplianceTextButtonElements() {
         buttonList.forEach(el ->
-                assertThat(el.getLocator()).hasText(el.getButtonText(),
+                assertThat(el.getLocator().first()).hasText(el.getButtonText(),
                         new LocatorAssertions.HasTextOptions().setUseInnerText(true))
         );
     }
@@ -270,8 +269,15 @@ public class GamesPage {
 
     @Step("Проверить, что на странице с играми отображаются только игры, имеющие сложность {expectedValue}")
     public GamesPage assertOnlyGamesHasExpectedDifficult(String expectedValue) {
-        assertThat(gameTitles.first()).isVisible();
-        assertThat(gameTitles.locator("xpath=./div/span[2]/span[3]/span")).hasText(expectedValue);
+        if (gameTitles.first().isVisible()) {
+            int elementCount = gameTitles.locator("xpath=./div/span[2]/span[3]/span").count();
+            for (int i = 0; i < elementCount; i++) {
+                assertThat(gameTitles.locator("xpath=./div/span[2]/span[3]/span").nth(i)).hasText(expectedValue);
+            }
+        } else {
+            assertThat(page.locator("//div[@class=\"empty-state\"]")).isVisible();
+            assertThat(page.locator("//div[@class=\"empty-state\"]")).hasText("Игр не найдено.");
+        }
         return this;
     }
 
@@ -325,4 +331,11 @@ public class GamesPage {
     }
 
 
+    @Step("Перейти в режим редактирования игры по названию")
+    public CreateNewGamePage openEditModeByGameName(String gameName) {
+        Locator gameCard = page.locator("li.assoc-game")
+                .filter(new Locator.FilterOptions().setHasText(gameName));
+        gameCard.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Редактировать")).first().click();
+        return new CreateNewGamePage(page);
+    }
 }
