@@ -13,7 +13,7 @@ import java.nio.file.Path;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-public final class AuthManager {
+public final class UiAuthManager {
 
     public static final Path STORAGE_STATE = Path.of(TestConfig.getAuthorizationPath());
 
@@ -21,7 +21,7 @@ public final class AuthManager {
     // даже если классов с тестами много
     private static boolean loggedIn = false;
 
-    private AuthManager() {}
+    private UiAuthManager() {}
 
     public static synchronized void ensureLoggedIn() {
         if (loggedIn && Files.exists(STORAGE_STATE)) {

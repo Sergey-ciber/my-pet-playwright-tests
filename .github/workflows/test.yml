@@ -41,7 +41,7 @@ jobs:
             echo "user.standard=${APP_USER}"
             echo "user.password=${APP_PASSWORD}"
             echo "browser.headless=true"
-            echo "browser.slowMo=0"
+            echo "browser.slowMo=120"
           } > local.properties
 
       - name: Run tests

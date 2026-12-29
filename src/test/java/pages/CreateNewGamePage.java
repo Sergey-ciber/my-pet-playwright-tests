@@ -2,6 +2,7 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
 import data.GameData;
@@ -412,7 +413,8 @@ public class CreateNewGamePage {
         int levelsCount = unwrapLevelBlockButton.count();
         for (int i = 0; i < levelsCount; i++) {
             unwrapLevelBlockButton.nth(i).click();
-            assertThat(levelBlock.nth(i + 2).locator(unwrapLevelBlockButton).first()).isVisible();
+            assertThat(levelBlock.nth(i + 2).locator(unwrapLevelBlockButton).first()).isVisible( new LocatorAssertions.IsVisibleOptions().setTimeout(15_000));
+            assertThat(levelBlock.nth(i + 2).locator(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Название уровня *")))).isVisible();
         }
         return this;
     }
@@ -455,12 +457,11 @@ public class CreateNewGamePage {
         return this;
     }
 
-    @Step("Извлеч данные из созданной игры")
+    @Step("Извлечь данные из созданной игры")
     public GameData extractDataFromGame() {
         GameData gameData = new GameData();
         int countStars = gameDifficulty.locator("//button[@class=\"assoc-star active\"]").count();
         int levelCount = collapsedLevelPanel.count();
-        System.out.println("Количество уровней " + levelCount);
         gameData
                 .setGameName(gameNameInputField.inputValue())
                 .setGameDescription(gameDescriptionInputField.inputValue())
@@ -472,7 +473,7 @@ public class CreateNewGamePage {
         return gameData;
     }
 
-    @Step("Извлеч данные из выбранного уровня")
+    @Step("Извлечь данные из выбранного уровня")
     public LevelData extractDataFromLevelByLevelNumber(int levelNumber) {
 
         LevelData levelData = new LevelData();
@@ -483,11 +484,10 @@ public class CreateNewGamePage {
                 .setTakeTime(TakeTime.fromValue(levelBlock.nth(levelNumber + 1).locator(takeTimeDropdown.getElementLocator()
                         .locator("option:checked")).inputValue()))
                 .setQuestionData(extractDataFromQuestionByLevelNumber(levelNumber));
-        // System.out.println("Отображаем levelData " + levelData);
         return levelData;
     }
 
-    @Step("Извлеч данные из блока Уровень по всем уровням")
+    @Step("Извлечь данные из блока Уровень по всем уровням")
     public List<LevelData> extractDataFromAllLevel() {
         int levelCount = collapsedLevelPanel.count();
         List<LevelData> levelDataList = new ArrayList<>();
@@ -495,11 +495,10 @@ public class CreateNewGamePage {
         for (int i = 0; i < levelCount; i++) {
             levelDataList.add(extractDataFromLevelByLevelNumber(i + 1));
         }
-        // System.out.println("Отображаем levelDataList " + levelDataList);
         return levelDataList;
     }
 
-    @Step("Извлеч данные из блока Подсказки к вопросу по номеру уровня")
+    @Step("Извлечь данные из блока Подсказки к вопросу по номеру уровня")
     public List<HintData> extractDataFromHintByLevelNumber(int levelNumber) {
         List<HintData> hintDataList = new ArrayList<>();
         int hintCount = levelBlock.nth(levelNumber + 1).locator(hintBlock).count();
@@ -513,12 +512,11 @@ public class CreateNewGamePage {
                     .setHintText(levelBlock.nth(levelNumber + 1).locator(hintTextField).nth(i).inputValue());
             hintDataList.add(hintData);
         }
-        // System.out.println("Отображаем hintDataList " + hintDataList);
         return hintDataList;
     }
 
 
-    @Step("Извлеч данные из блока с вопросами")
+    @Step("Извлечь данные из блока с вопросами")
     public QuestionData extractDataFromQuestionByLevelNumber(int levelNumber) {
         QuestionData questionData = new QuestionData();
 
@@ -529,7 +527,6 @@ public class CreateNewGamePage {
                         .toList())
                 .setCountAnswerForPassing(levelBlock.nth(levelNumber + 1).locator(countAnswerForPassingField).inputValue())
                 .setHintList(extractDataFromHintByLevelNumber(levelNumber));
-        // System.out.println("Отображаем questionData " + questionData);
         return questionData;
     }
 

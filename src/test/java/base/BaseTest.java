@@ -1,7 +1,7 @@
 package base;
 
-import auth.AuthExtension;
-import auth.AuthManager;
+import auth.UiAuthExtension;
+import auth.UiAuthManager;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.WaitUntilState;
 import config.TestConfig;
@@ -14,7 +14,7 @@ import utils.ScreenshotOnFailure;
 import java.nio.file.Files;
 import static utils.ScreenshotOnFailure.PAGE_HOLDER;
 
-@ExtendWith({AuthExtension.class, ScreenshotOnFailure.class})
+@ExtendWith({UiAuthExtension.class, ScreenshotOnFailure.class})
 public abstract class BaseTest {
 
     private BrowserContext context;
@@ -31,8 +31,8 @@ public abstract class BaseTest {
         Browser.NewContextOptions contextOptions = new Browser.NewContextOptions()
                 .setViewportSize(1280, 720);
 
-        if (useAuthState() && Files.exists(AuthManager.STORAGE_STATE)) {
-            contextOptions.setStorageStatePath(AuthManager.STORAGE_STATE);
+        if (useAuthState() && Files.exists(UiAuthManager.STORAGE_STATE)) {
+            contextOptions.setStorageStatePath(UiAuthManager.STORAGE_STATE);
         }
 
         context = browser.newContext(contextOptions);
