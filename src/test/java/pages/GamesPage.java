@@ -312,7 +312,7 @@ public class GamesPage {
         assertEquals(sortedAsc, gamesName, "Игры должны быть отсортированы по названию");
     }
 
-    @Step("Проверить сортировку списка игр по названию")
+    @Step("Проверить сортировку списка игр по сложности")
     public void assertSortingGamesByDifficult() {
         assertThat(gameTitles.first()).isVisible();
 

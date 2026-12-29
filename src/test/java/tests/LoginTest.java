@@ -74,5 +74,4 @@ public class LoginTest extends BaseTest {
                 .loginExpectingError("", "")
                 .assertErrorMessage("username: не должно быть пустым");
     }
-
 }

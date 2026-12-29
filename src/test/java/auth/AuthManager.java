@@ -2,6 +2,7 @@ package auth;
 
 import base.PlaywrightManager;
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.WaitUntilState;
 import config.TestConfig;
 import pages.LoginPage;
 
@@ -33,15 +34,19 @@ public final class AuthManager {
         }
 
         BrowserContext context = PlaywrightManager.browser().newContext();
+        context.setDefaultTimeout(Math.max(TestConfig.getTimeout(), 30_000));
         try {
             Page page = context.newPage();
-            page.navigate(TestConfig.getBaseUrl());
+            page.navigate(TestConfig.getBaseUrl(), new Page.NavigateOptions()
+                    .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                    .setTimeout(60_000));
 
             LoginPage loginPage = new LoginPage(page);
             loginPage.enterUsername(TestConfig.getStandardUser());
             loginPage.enterUserPassword(TestConfig.getPassword());
             loginPage.clickLogin();
-            //assertThat(page).hasURL("https://мойсбой.рф/games");
+            page.waitForURL(url -> url.contains("/games"), new Page.WaitForURLOptions()
+                    .setTimeout(30_000));
 
             context.storageState(new BrowserContext.StorageStateOptions()
                     .setPath(STORAGE_STATE));
