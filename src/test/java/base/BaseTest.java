@@ -3,6 +3,7 @@ package base;
 import auth.AuthExtension;
 import auth.AuthManager;
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.WaitUntilState;
 import config.TestConfig;
 import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
@@ -51,6 +52,8 @@ public abstract class BaseTest {
 
     @Step("Открыть главную страницу сайта")
     protected void openBaseUrl() {
-        page.navigate(TestConfig.getBaseUrl());
+        page.navigate(TestConfig.getBaseUrl(), new Page.NavigateOptions()
+                .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                .setTimeout(60_000));
     }
 }

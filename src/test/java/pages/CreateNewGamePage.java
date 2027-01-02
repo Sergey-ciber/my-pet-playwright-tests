@@ -412,7 +412,7 @@ public class CreateNewGamePage {
         int levelsCount = unwrapLevelBlockButton.count();
         for (int i = 0; i < levelsCount; i++) {
             unwrapLevelBlockButton.nth(i).click();
-            assertThat(levelBlock.nth(i + 2).locator("//div[@class=\"field-row\"]").first()).isVisible();
+            assertThat(levelBlock.nth(i + 2).locator(unwrapLevelBlockButton).first()).isVisible();
         }
         return this;
     }
