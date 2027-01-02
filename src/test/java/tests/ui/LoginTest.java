@@ -1,4 +1,4 @@
-package tests;
+package tests.ui;
 
 import base.BaseTest;
 import config.TestConfig;
@@ -56,7 +56,7 @@ public class LoginTest extends BaseTest {
     void emptyLoginExpectingError() {
         loginPage
                 .loginExpectingError("", TestConfig.getPassword())
-                .assertErrorMessage("username: не должно быть пустым");
+                .assertErrorMessage("Укажите логин");
     }
 
     @Test
@@ -64,7 +64,7 @@ public class LoginTest extends BaseTest {
     void emptyPasswordExpectingError() {
         loginPage
                 .loginExpectingError(TestConfig.getStandardUser(), "")
-                .assertErrorMessage("password: не должно быть пустым");
+                .assertErrorMessage("Укажите пароль");
     }
 
     @Test
@@ -72,7 +72,6 @@ public class LoginTest extends BaseTest {
     void emptyLoginAndPasswordExpectingError() {
         loginPage
                 .loginExpectingError("", "")
-                .assertErrorMessage("username: не должно быть пустым");
+                .assertErrorMessage("Укажите логин");
     }
-
 }
